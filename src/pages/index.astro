@@ -1,0 +1,38 @@
+---
+// Root: send visitors to their browser language (es / ca), falling back to English.
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Enzo Miquel Tarragó</title>
+    <meta name="robots" content="noindex" />
+    <link rel="alternate" hreflang="en" href="/en/" />
+    <link rel="alternate" hreflang="es" href="/es/" />
+    <link rel="alternate" hreflang="ca" href="/ca/" />
+    <link rel="alternate" hreflang="x-default" href="/en/" />
+    <script is:inline>
+      (function () {
+        var supported = ['en', 'es', 'ca'];
+        var pick = 'en';
+        try {
+          var saved = localStorage.getItem('lang');
+          if (saved && supported.indexOf(saved) > -1) pick = saved;
+          else {
+            var langs = navigator.languages || [navigator.language || 'en'];
+            for (var i = 0; i < langs.length; i++) {
+              var code = String(langs[i]).toLowerCase().slice(0, 2);
+              if (supported.indexOf(code) > -1) { pick = code; break; }
+            }
+          }
+        } catch (e) {}
+        location.replace('/' + pick + '/');
+      })();
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=/en/" /></noscript>
+  </head>
+  <body>
+    <p><a href="/en/">English</a> · <a href="/es/">Español</a> · <a href="/ca/">Català</a></p>
+  </body>
+</html>

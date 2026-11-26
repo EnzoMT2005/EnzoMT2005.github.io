@@ -1,0 +1,298 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import jezero from '../../assets/jezero.png';
+import {
+  locales, person, experience, education, projects, skills, spoken, orgLabels,
+  type Locale, type Entry,
+} from '../../data/profile';
+import { ui, langNames, cvFile, fmtMonth } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const t = ui[lang];
+const cv = cvFile[lang];
+const org = (o: string) => orgLabels[o]?.[lang] ?? o;
+const NOW = '2026-11';
+const term = (e: { start: string; end?: string }) => {
+  if (!e.end) return `${fmtMonth(e.start, lang)} – ${t.present}`;
+  const end = e.end > NOW ? `${fmtMonth(e.end, lang)} (${t.expected})` : fmtMonth(e.end, lang);
+  return `${fmtMonth(e.start, lang)} – ${end}`;
+};
+const id = (code: string) => code.toLowerCase();
+
+const L = {
+  experience: { en: 'Work', es: 'Experiencia', ca: 'Experiència' },
+  projects: { en: 'Projects', es: 'Proyectos', ca: 'Projectes' },
+  education: { en: 'Education', es: 'Formación', ca: 'Formació' },
+  cvLink: { en: 'Download CV', es: 'Descargar CV', ca: 'Descarrega el CV' },
+  cvNote: { en: 'Spanish PDF', es: 'PDF', ca: 'PDF' },
+  code: { en: 'Code on GitHub', es: 'Código en GitHub', ca: 'Codi a GitHub' },
+  cvIn: {
+    en: { es: 'CV in Spanish', ca: 'CV in Catalan', en: 'CV in English' },
+    es: { es: 'CV en español', ca: 'CV en catalán', en: 'CV en inglés' },
+    ca: { es: 'CV en castellà', ca: 'CV en català', en: 'CV en anglès' },
+  } as Record<Locale, Record<Locale, string>>,
+  fig: {
+    en: 'Delta front of Jezero crater, part of the HiRISE terrain the planner routes over (ESP_045994_1985, 1 m/px). Image: NASA/JPL-Caltech/University of Arizona.',
+    es: 'Frente del delta del cráter Jezero, parte del terreno HiRISE sobre el que el planificador calcula rutas (ESP_045994_1985, 1 m/px). Imagen: NASA/JPL-Caltech/University of Arizona.',
+    ca: 'Front del delta del cràter Jezero, part del terreny HiRISE sobre el qual el planificador calcula rutes (ESP_045994_1985, 1 m/px). Imatge: NASA/JPL-Caltech/University of Arizona.',
+  },
+  figAlt: {
+    en: 'Black-and-white orbital image of layered, eroded delta deposits ending in a curving scarp above a cratered crater floor.',
+    es: 'Imagen orbital en blanco y negro de depósitos deltaicos estratificados y erosionados que acaban en un escarpe curvo sobre el fondo del cráter.',
+    ca: 'Imatge orbital en blanc i negre de dipòsits deltaics estratificats i erosionats que acaben en un escarpament corbat sobre el fons del cràter.',
+  },
+  timeline: { en: 'Timeline', es: 'Trayectoria', ca: 'Trajectòria' },
+  now: { en: 'Now', es: 'Ahora', ca: 'Ara' },
+  dark: { en: 'Dark mode', es: 'Modo oscuro', ca: 'Mode fosc' },
+  from: { en: 'From Barcelona, now in Oslo', es: 'De Barcelona, ahora en Oslo', ca: 'De Barcelona, ara a Oslo' },
+  sections: { en: 'Sections', es: 'Secciones', ca: 'Seccions' },
+};
+
+// Timeline: one shared time axis for jobs, the project and studies.
+const mIdx = (ym: string) => { const [y, m] = ym.split('-').map(Number); return y * 12 + (m - 1); };
+const AX0 = mIdx('2021-09');
+const AX1 = mIdx('2027-06');
+const pct = (ym: string) => ((mIdx(ym) - AX0) / (AX1 - AX0)) * 100;
+const nowPct = pct(NOW);
+const years = [2022, 2023, 2024, 2025, 2026].map((y) => ({ y, at: pct(`${y}-01`) }));
+type Row = { href: string; label: string; when: string; from: number; to?: number; future?: number };
+const bar = (e: Entry): Row => {
+  const from = pct(e.start);
+  const to = pct(e.end ?? NOW);
+  // Share of the bar that is still ahead of today, drawn lighter.
+  const future = to > nowPct ? Math.min(1, (to - nowPct) / (to - from)) : 0;
+  return { href: `#${id(e.code)}`, label: e.short[lang], when: term(e), from, to, future };
+};
+const groups: { name: string; rows: Row[] }[] = [
+  { name: L.experience[lang], rows: experience.map(bar) },
+  { name: L.projects[lang], rows: projects.map((p) => ({ href: `#${id(p.code)}`, label: p.name, when: fmtMonth(p.date, lang), from: pct(p.date) })) },
+  { name: L.education[lang], rows: education.map(bar) },
+];
+
+const mars = projects[0];
+const [bioBefore, bioAfter] = person.bio[lang].split('{mars}');
+const cvDownloads = (['es', 'ca', 'en'] as Locale[])
+  .filter((l) => cvFile[l].lang === l)
+  .map((l) => ({ l, href: cvFile[l].href }));
+
+const nav = [
+  { href: '#projects', label: L.projects[lang] },
+  { href: '#experience', label: L.experience[lang] },
+  { href: '#education', label: L.education[lang] },
+  { href: '#contact', label: t.contact },
+];
+---
+<Base lang={lang}>
+  <header class="bar" data-bar>
+    <div class="bar__in">
+      <nav class="langs" aria-label={t.language}>
+        {locales.map((l) => (
+          <a href={`/${l}/`} hreflang={l} lang={l} data-lang={l} aria-current={l === lang ? 'true' : undefined}>
+            <abbr title={langNames[l]}>{l.toUpperCase()}</abbr>
+          </a>
+        ))}
+      </nav>
+      <nav class="bar__nav" aria-label={L.sections[lang]}>
+        {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+      </nav>
+      <button class="theme" type="button" data-theme-toggle aria-pressed="false" aria-label={L.dark[lang]} title={L.dark[lang]}>
+        <svg class="theme__moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <svg class="theme__sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6 16 16M4 16l1.4-1.4M14.6 5.4 16 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="col">
+    <section class="hello" id="top" aria-labelledby="hello-h">
+      <div class="avatar">
+        {person.avatar
+          ? <img src={person.avatar} alt="" width="112" height="112" />
+          : <span class="avatar__mono" aria-hidden="true">EM</span>}
+        <span class="avatar__wave" aria-hidden="true">👋</span>
+      </div>
+      <div class="hello__text">
+        <h1 id="hello-h" data-name>{person.greeting[lang]}</h1>
+        <p class="hello__where">{L.from[lang]}</p>
+        <p class="hello__bio"><strong>{person.role[lang]}.</strong> {bioBefore}<a href={`#${id(mars.code)}`}>{mars.name}</a>{bioAfter}</p>
+        <ul class="actions">
+          <li><a class="btn" href={cv.href} download>{L.cvLink[lang]} <span class="btn__note">{L.cvNote[lang]}</span></a></li>
+          <li><a href={person.linkedin} rel="noopener">LinkedIn ↗</a></li>
+          <li><a href={person.github} rel="noopener">GitHub ↗</a></li>
+          <li><a href={`mailto:${person.email}`}>{t.email}</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="projects" class="panel" aria-labelledby="prj-h">
+      <h2 id="prj-h"><span class="panel__mark" aria-hidden="true">📦</span>{L.projects[lang]}</h2>
+      <ol class="entries">
+        {projects.map((p) => (
+          <li class="entry" id={id(p.code)}>
+            <span class="entry__mark" aria-hidden="true">{p.emoji}</span>
+            <div class="entry__body">
+              <h3 class="entry__title">{p.repo ? <a href={p.repo} rel="noopener">{p.name} <span aria-hidden="true">↗</span></a> : p.name}</h3>
+              <p class="meta">{p.context[lang]}</p>
+              <p class="entry__lead">{p.summary[lang]}</p>
+              <ul class="entry__points">{p.points.map((x) => <li>{x[lang]}</li>)}</ul>
+              {p.slug === 'mars-mission-planner' && (
+                <figure class="fig">
+                  <Image src={jezero} alt={L.figAlt[lang]} widths={[640, 1290]} sizes="(min-width: 800px) 640px, 100vw" loading="lazy" />
+                  <figcaption>{L.fig[lang]}</figcaption>
+                </figure>
+              )}
+              <ul class="stack" aria-label={t.stack}>{p.stack.map((s) => <li>{s}</li>)}</ul>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section id="experience" class="panel" aria-labelledby="exp-h">
+      <h2 id="exp-h"><span class="panel__mark" aria-hidden="true">👔</span>{L.experience[lang]}</h2>
+      <ol class="entries">
+        {experience.map((e: Entry) => (
+          <li class="entry" id={id(e.code)}>
+            <span class="entry__mark" aria-hidden="true">{e.emoji}</span>
+            <div class="entry__body">
+              <h3 class="entry__title">{org(e.org)}</h3>
+              <p class="entry__role">{e.title[lang]}</p>
+              <p class="meta">{term(e)}{e.place && <> · {e.place[lang]}</>}</p>
+              <ul class="entry__points">{e.points.map((p) => <li>{p[lang]}</li>)}</ul>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section id="timeline" class="panel tl" aria-labelledby="tl-h" style={`--now:${nowPct.toFixed(2)}%`}>
+      <h2 id="tl-h"><span class="panel__mark" aria-hidden="true">🗓️</span>{L.timeline[lang]}</h2>
+      <div class="tl__axis" aria-hidden="true">
+        <span></span>
+        <span class="tl__track">
+          {years.map((y) => <span class="tl__year" style={`left:${y.at.toFixed(2)}%`}>{y.y}</span>)}
+        </span>
+      </div>
+      {groups.map((g) => (
+        <div class="tl__group">
+          <p class="tl__gname">{g.name}</p>
+          <ul>
+            {g.rows.map((r) => (
+              <li>
+                <a class="tl__row" href={r.href}>
+                  <span class="tl__label">{r.label}<span class="vh">, {r.when}</span></span>
+                  <span class="tl__track" aria-hidden="true">
+                    {years.map((y) => <span class="tl__grid" style={`left:${y.at.toFixed(2)}%`}></span>)}
+                    {r.to === undefined
+                      ? <span class="tl__dot" style={`left:${r.from.toFixed(2)}%`}></span>
+                      : <span class="tl__bar" style={`left:${r.from.toFixed(2)}%;width:${(r.to - r.from).toFixed(2)}%;--future:${((r.future ?? 0) * 100).toFixed(1)}%`}></span>}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <div class="tl__axis tl__axis--now" aria-hidden="true">
+        <span></span>
+        <span class="tl__track"><span class="tl__nowlabel">{L.now[lang]}</span></span>
+      </div>
+    </section>
+
+    <section id="education" class="panel" aria-labelledby="edu-h">
+      <h2 id="edu-h"><span class="panel__mark" aria-hidden="true">🎓</span>{L.education[lang]}</h2>
+      <ol class="entries">
+        {education.map((e: Entry) => (
+          <li class="entry" id={id(e.code)}>
+            <span class="entry__mark" aria-hidden="true">{e.emoji}</span>
+            <div class="entry__body">
+              <h3 class="entry__title">{e.org}</h3>
+              <p class="entry__role">{e.title[lang]}</p>
+              <p class="meta">{term(e)}{e.place && <> · {e.place[lang]}</>}</p>
+              <ul class="entry__points">{e.points.map((p) => <li>{p[lang]}</li>)}</ul>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <div class="pair">
+      <section class="panel" aria-labelledby="skills-h">
+        <h2 id="skills-h"><span class="panel__mark" aria-hidden="true">🛠️</span>{t.skills}</h2>
+        {skills.map((s) => (
+          <div class="skill">
+            <h3 class="skill__h">{s.group[lang]}</h3>
+            <ul class="stack">{s.items.map((i) => <li>{i}</li>)}</ul>
+          </div>
+        ))}
+      </section>
+      <section class="panel" aria-labelledby="spoken-h">
+        <h2 id="spoken-h"><span class="panel__mark" aria-hidden="true">💬</span>{t.spoken}</h2>
+        <dl class="facts">
+          {spoken.map((s) => (<div><dt>{s.lang[lang]}</dt><dd>{s.level[lang]}</dd></div>))}
+        </dl>
+      </section>
+    </div>
+
+    <section id="contact" class="panel contact" aria-labelledby="contact-h">
+      <h2 id="contact-h"><span class="panel__mark" aria-hidden="true">📫</span>{t.contact}</h2>
+      <p class="contact__lead">{t.contactLead}</p>
+      <p class="contact__mail"><a href={`mailto:${person.email}`}>{person.email}</a></p>
+      <ul class="actions">
+        <li><a href={person.linkedin} rel="noopener">LinkedIn ↗</a></li>
+        <li><a href={person.github} rel="noopener">GitHub ↗</a></li>
+        {cvDownloads.map((c) => (
+          <li><a href={c.href} download hreflang={c.l}>{L.cvIn[lang][c.l]}</a></li>
+        ))}
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot col">
+    <span>© 2026 {person.name}</span>
+    <span>{t.lastUpdated}</span>
+  </footer>
+
+  <script>
+    // Remember the language choice and keep the reader's place when switching.
+    document.querySelectorAll<HTMLAnchorElement>('.langs a').forEach((a) => {
+      a.addEventListener('click', () => {
+        try { localStorage.setItem('lang', a.dataset.lang ?? 'en'); } catch {}
+        if (location.hash) a.href = a.pathname + location.hash;
+      });
+    });
+    // Light / dark toggle. The head script already applied the saved choice.
+    const root = document.documentElement;
+    const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+    const isDark = () => root.dataset.theme === 'dark' ||
+      (!root.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    const meta = document.querySelector<HTMLMetaElement>('meta[name=theme-color]');
+    const sync = () => {
+      btn?.setAttribute('aria-pressed', String(isDark()));
+      if (meta) meta.content = isDark() ? '#111214' : '#f4f3ef';
+    };
+    sync();
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sync);
+    btn?.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch {}
+      sync();
+    });
+    // The top bar gains a surface once the greeting scrolls away.
+    const bar = document.querySelector<HTMLElement>('[data-bar]');
+    const name = document.querySelector('[data-name]');
+    if (bar && name && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => bar.classList.toggle('is-stuck', !e.isIntersecting)).observe(name);
+    }
+    // The avatar waves once on hover, and when the keyboard enters the greeting.
+    const av = document.querySelector<HTMLElement>('.avatar');
+    const wave = () => { av?.classList.remove('is-waving'); void av?.offsetWidth; av?.classList.add('is-waving'); };
+    av?.addEventListener('pointerenter', wave);
+    av?.closest('.hello')?.addEventListener('focusin', (e) => { if (!av.contains(e.relatedTarget as Node) && !(e.relatedTarget && av.closest('.hello')?.contains(e.relatedTarget as Node))) wave(); });
+  </script>
+</Base>
