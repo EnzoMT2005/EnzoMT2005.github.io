@@ -2,6 +2,8 @@
 
 Personal portfolio of Enzo Miquel Tarragó. It's an Astro static site in English, Spanish and Catalan (`/en/`, `/es/`, `/ca/`). The root page sends each visitor to their browser's language.
 
+Each language has four pages: the intro (`/{lang}/`), studies (`/{lang}/studies/`), work and projects (`/{lang}/work/`) and contact (`/{lang}/contact/`). The shared header and footer live in `src/layouts/Base.astro`.
+
 ## Run locally
 
 ```sh
@@ -14,7 +16,7 @@ npm run build    # outputs to dist/
 
 All the text lives in [`src/data/profile.ts`](src/data/profile.ts), each with three translations:
 
-- **New project:** add an entry to `projects` with code `PRJ-02`. It shows up in the index and in the Projects section automatically.
+- **New project:** add an entry to `projects` with code `PRJ-02`. It shows up on the work page automatically.
 - **New job or degree:** add it at the top of `experience` or `education` with the next code.
 - **Interface labels** (buttons, headings) are in [`src/i18n/ui.ts`](src/i18n/ui.ts).
 
@@ -30,4 +32,4 @@ Put the PDFs in `public/cv/` as `cv-es.pdf`, `cv-ca.pdf` and `cv-en.pdf`. When `
 
 ## Design
 
-The design was made with [Impeccable](https://impeccable.style) in the "Course Catalogue" direction. Each role, degree and project is a coded catalogue entry. See `PRODUCT.md`, `DESIGN.md` and `.impeccable/surfaces/`.
+The design follows a "Course Catalogue" direction: each role, degree and project is a coded catalogue entry. See `DESIGN.md`.

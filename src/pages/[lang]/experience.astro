@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import Entries from '../../components/Entries.astro';
+import Squiggle from '../../components/Squiggle.astro';
+import { locales, experience, type Locale } from '../../data/profile';
+import { labels } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+---
+<Base lang={lang} page="experience">
+  <div class="page">
+    <header class="head">
+      <h1>{labels.experienceTitle[lang]}</h1>
+      <Squiggle />
+    </header>
+
+    <Entries lang={lang} entries={experience} />
+  </div>
+</Base>

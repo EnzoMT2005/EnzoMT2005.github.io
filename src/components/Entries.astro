@@ -1,0 +1,25 @@
+---
+import { orgLabels, type Entry, type Locale } from '../data/profile';
+import { term } from '../i18n/ui';
+
+interface Props {
+  lang: Locale;
+  entries: Entry[];
+}
+const { lang, entries } = Astro.props;
+const org = (o: string) => orgLabels[o]?.[lang] ?? o;
+---
+<ol class="entries">
+  {entries.map((e) => (
+    <li class="entry reveal" id={e.code.toLowerCase()}>
+      <p class="entry__when">{term(e, lang)}</p>
+      <div>
+        <h3 class="entry__org">{org(e.org)}</h3>
+        <p class="entry__title">{e.title[lang]}</p>
+        {e.place && <p class="entry__place">{e.place[lang]}</p>}
+        <ul class="entry__points">{e.points.map((p) => <li>{p[lang]}</li>)}</ul>
+        {e.tags && <p class="entry__tags">{e.tags.join(' · ')}</p>}
+      </div>
+    </li>
+  ))}
+</ol>

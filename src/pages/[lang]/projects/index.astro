@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Base from '../../../layouts/Base.astro';
+import Squiggle from '../../../components/Squiggle.astro';
+import { locales, projects, type Locale } from '../../../data/profile';
+import { labels, projectHref } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const assets = import.meta.glob<{ default: ImageMetadata }>('../../../assets/*.{png,jpg,jpeg,webp}', { eager: true });
+const cover = (file?: string) => (file ? assets[`../../../assets/${file}`]?.default : undefined);
+// Newest project first.
+const list = [...projects].sort((a, b) => b.date.localeCompare(a.date));
+---
+<Base lang={lang} page="projects">
+  <div class="page">
+    <header class="head">
+      <h1>{labels.projectsTitle[lang]}</h1>
+      <Squiggle />
+    </header>
+
+    <ul class="projects">
+      {list.map((p, i) => {
+        const img = cover(p.cover);
+        return (
+          <li class="reveal">
+            <a class="proj" href={projectHref(lang, p.slug)}>
+              <div class="proj__pic">{img && <Image src={img} alt="" widths={[200, 400]} sizes="176px" />}</div>
+              <div>
+                <div class="proj__n">{String(list.length - i).padStart(2, '0')} · {p.year}</div>
+                <span class="proj__name">{p.name}</span>
+                <p class="proj__line">{p.oneLiner[lang]}</p>
+              </div>
+              <svg class="proj__go" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6" /></svg>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</Base>

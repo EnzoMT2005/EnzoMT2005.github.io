@@ -24,6 +24,12 @@
         "dist"
       ],
       "port": 4330
+    },
+    {
+      "name": "mockups",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "4340"],
+      "port": 4340
     }
   ]
 }

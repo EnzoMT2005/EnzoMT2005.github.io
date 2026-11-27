@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import Entries from '../../components/Entries.astro';
+import Squiggle from '../../components/Squiggle.astro';
+import { locales, education, skills, spoken, type Locale } from '../../data/profile';
+import { ui, labels, cvFile, cvLabel } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const t = ui[lang];
+---
+<Base lang={lang} page="education">
+  <div class="page page--wide">
+    <header class="head">
+      <h1>{labels.educationTitle[lang]}</h1>
+      <Squiggle />
+    </header>
+
+    <Entries lang={lang} entries={education} />
+
+    <!-- Skills, then languages: rows of columns across the full width -->
+    <section class="band">
+      <h2 class="section-title reveal">{t.skills}</h2>
+      <ul class="cols cols--skills">
+        {skills.map((s) => (
+          <li class="cols__item reveal">
+            <span class="fact__note">{s.group[lang]}</span>
+            <span class="fact__items">{s.items.join(' · ')}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="band">
+      <h2 class="section-title reveal">{t.spoken}</h2>
+      <ul class="cols cols--spoken">
+        {spoken.map((s) => (
+          <li class="cols__item reveal">
+            <span class="fact__name">{s.lang[lang]}</span>
+            <span class="fact__note">{s.level[lang]}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <p class="after reveal"><a class="link" href={cvFile[lang].href} download hreflang={cvFile[lang].lang}>{cvLabel(lang)}</a></p>
+  </div>
+</Base>

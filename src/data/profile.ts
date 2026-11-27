@@ -8,28 +8,26 @@ export type T = Record<Locale, string>;
 
 export const person = {
   name: 'Enzo Miquel Tarragó',
-  email: 'enzo.miquel@estudiantat.upc.edu',
+  email: 'enzomt2005@gmail.com',
   linkedin: 'https://www.linkedin.com/in/enzomiquel',
   github: 'https://github.com/EnzoMT2005',
-  // Illustrated avatar (memoji). Drop the image in public/ and set the path, e.g. '/avatar.png'.
-  // While it is null, the header shows the EM monogram instead.
-  avatar: null as string | null,
   greeting: { en: 'Hi, I’m Enzo', es: 'Hola, soy Enzo', ca: 'Hola, soc l’Enzo' } satisfies T,
   role: {
-    en: 'Computer Science student · Machine Learning',
+    en: 'Computer Engineering student · Machine Learning',
     es: 'Estudiante de Ingeniería Informática · Machine Learning',
     ca: 'Estudiant d’Enginyeria Informàtica · Machine Learning',
   } satisfies T,
-  location: {
-    en: 'Barcelona · currently in Oslo',
-    es: 'Barcelona · ahora en Oslo',
-    ca: 'Barcelona · ara a Oslo',
+  // Landing page: one or two sentences. *word* is set in italic, \n starts a new line.
+  intro: {
+    en: '4th-year Computer Engineering student at UPC (Barcelona),\ninto *AI*, machine learning and LLMs.',
+    es: 'Estudiante de 4º de Ingeniería Informática en la UPC (Barcelona),\napasionado por la *IA*, el machine learning y los LLMs.',
+    ca: 'Estudiant de 4t d’Enginyeria Informàtica a la UPC (Barcelona),\napassionat per la *IA*, el machine learning i els LLMs.',
   } satisfies T,
   // First-person bio. {mars} becomes a link to the Mars Mission Planner entry.
   bio: {
-    en: 'I study Computer Science at UPC in Barcelona, and this semester I’m on an AI exchange at Kristiania University in Oslo. I’ve done two internships in applied machine learning: computer vision for industrial automation at AIS Vision Systems, and vision-language models for banking documents at Serimag. At NASA Space Apps 2026 my team built the {mars}.',
-    es: 'Estudio Ingeniería Informática en la UPC, en Barcelona, y este semestre estoy de intercambio en IA en la Kristiania University de Oslo. He hecho dos prácticas en machine learning aplicado: visión por computador para automatización industrial en AIS Vision Systems y modelos de visión y lenguaje para documentos bancarios en Serimag. En el NASA Space Apps 2026 mi equipo construyó el {mars}.',
-    ca: 'Estudio Enginyeria Informàtica a la UPC, a Barcelona, i aquest semestre soc d’intercanvi en IA a la Kristiania University d’Oslo. He fet dues pràctiques en machine learning aplicat: visió per computador per a l’automatització industrial a AIS Vision Systems i models de visió i llenguatge per a documents bancaris a Serimag. Al NASA Space Apps 2026 el meu equip va construir el {mars}.',
+    en: 'I study Computer Engineering at UPC in Barcelona. I’ve done two internships in applied machine learning, in computer vision and vision-language models, and at NASA Space Apps 2026 my team built the {mars}.',
+    es: 'Estudio Ingeniería Informática en la UPC, en Barcelona. He hecho dos prácticas en machine learning aplicado, en visión por computador y modelos de visión y lenguaje, y en el NASA Space Apps 2026 mi equipo construyó el {mars}.',
+    ca: 'Estudio Enginyeria Informàtica a la UPC, a Barcelona. He fet dues pràctiques en machine learning aplicat, en visió per computador i models de visió i llenguatge, i al NASA Space Apps 2026 el meu equip va construir el {mars}.',
   } satisfies T,
   about: {
     en: 'Two internships in applied ML, in computer vision and vision-language models. Now on an AI exchange in Oslo, looking for AI and Machine Learning engineering roles.',
@@ -40,7 +38,6 @@ export const person = {
 
 export interface Entry {
   code: string;
-  emoji: string; // marks the entry in its panel
   short: T; // label on the timeline
   title: T;
   org: string;
@@ -55,7 +52,6 @@ export interface Entry {
 export const experience: Entry[] = [
   {
     code: 'EXP-03',
-    emoji: '🏦',
     short: { en: 'Serimag', es: 'Serimag', ca: 'Serimag' },
     title: {
       en: 'Machine Learning Engineer Intern',
@@ -87,7 +83,6 @@ export const experience: Entry[] = [
   },
   {
     code: 'EXP-02',
-    emoji: '🏭',
     short: { en: 'AIS Vision Systems', es: 'AIS Vision Systems', ca: 'AIS Vision Systems' },
     title: {
       en: 'Intern, Computer Vision & Industrial Automation',
@@ -119,7 +114,6 @@ export const experience: Entry[] = [
   },
   {
     code: 'EXP-01',
-    emoji: '📐',
     short: { en: 'Maths tutoring', es: 'Clases de matemáticas', ca: 'Classes de matemàtiques' },
     title: {
       en: 'Private Mathematics Tutor',
@@ -147,7 +141,6 @@ export const orgLabels: Record<string, T> = {
 export const education: Entry[] = [
   {
     code: 'EDU-03',
-    emoji: '🧠',
     short: { en: 'Kristiania (Oslo)', es: 'Kristiania (Oslo)', ca: 'Kristiania (Oslo)' },
     title: {
       en: 'Exchange semester, Artificial Intelligence',
@@ -169,10 +162,9 @@ export const education: Entry[] = [
   },
   {
     code: 'EDU-02',
-    emoji: '💻',
-    short: { en: 'UPC, Computer Science', es: 'UPC, Ing. Informática', ca: 'UPC, Eng. Informàtica' },
+    short: { en: 'UPC, Computer Engineering', es: 'UPC, Ing. Informática', ca: 'UPC, Eng. Informàtica' },
     title: {
-      en: 'Bachelor’s degree in Informatics Engineering (Computer Science)',
+      en: 'Bachelor’s degree in Computer Engineering',
       es: 'Grado en Ingeniería Informática',
       ca: 'Grau en Enginyeria Informàtica',
     },
@@ -196,7 +188,6 @@ export const education: Entry[] = [
   },
   {
     code: 'EDU-01',
-    emoji: '🧪',
     short: { en: 'Batxillerat', es: 'Bachillerato', ca: 'Batxillerat' },
     title: {
       en: 'Batxillerat, Science & Technology track',
@@ -218,7 +209,6 @@ export const education: Entry[] = [
 
 export interface Project {
   code: string;
-  emoji: string;
   slug: string;
   name: string;
   context: T;
@@ -228,12 +218,13 @@ export interface Project {
   points: T[];
   stack: string[];
   repo?: string;
+  oneLiner: T; // one line under the title in the project list
+  cover?: string; // file name in src/assets/
 }
 
 export const projects: Project[] = [
   {
     code: 'PRJ-01',
-    emoji: '🪐',
     slug: 'mars-mission-planner',
     name: 'Mars Mission Planner',
     context: {
@@ -243,6 +234,12 @@ export const projects: Project[] = [
     },
     year: '2026',
     date: '2026-11',
+    cover: 'jezero.png',
+    oneLiner: {
+      en: 'Safe walking routes across Jezero crater, built at NASA Space Apps.',
+      es: 'Rutas seguras a pie por el cráter Jezero, hecho en el NASA Space Apps.',
+      ca: 'Rutes segures a peu pel cràter Jezero, fet al NASA Space Apps.',
+    },
     summary: {
       en: 'A tablet web app that plans Marswalks before the first step. An astronaut picks a start point and science targets in Jezero crater, sets safety limits (maximum slope, EVA hours, radiation dose), and gets three routes (Safe, Balanced and Fast) computed over a walkable cost map built from real HiRISE terrain data.',
       es: 'Una app web para tablet que planifica cada paseo marciano antes del primer paso. El astronauta elige un punto de partida y objetivos científicos en el cráter Jezero, fija límites de seguridad (pendiente máxima, horas de EVA, dosis de radiación) y obtiene tres rutas (Segura, Equilibrada y Rápida) calculadas sobre un mapa de coste transitable construido con datos reales de terreno HiRISE.',
